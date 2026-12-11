@@ -62,3 +62,15 @@ This repository contains the KiCad 9.0 project files for a universal Zigbee sens
     * Connect your sensors to the board.
     * Power up the board and test the functionality of the sensors and Zigbee communication.
 
+
+## Security
+
+See [`SECURITY.md`](SECURITY.md) for supported versions and private vulnerability reporting. Do not open public issues for vulnerabilities.
+
+## Contributing
+
+Issues and pull requests are welcome. Keep changes focused, describe testing, and avoid committing generated/build artifacts or secrets.
+
+## License
+
+This project is licensed under the **MIT** license — see [`LICENSE`](LICENSE) where present, or the repository license metadata.
