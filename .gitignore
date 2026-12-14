@@ -29,3 +29,21 @@ fp-info-cache
 # Exported BOM files
 *.xml
 *.csv
+
+# KiCad lock and library table backups
+*.lck
+sym-lib-table.bak
+fp-lib-table.bak
+
+# Generated fabrication & assembly outputs (Gerber, drill, position)
+*.gbr
+*.gbrjob
+*.drl
+*.pos
+*-drl_map.pdf
+gerbers/
+fabrication/
+
+# OS & editor metadata
+.DS_Store
+Thumbs.db

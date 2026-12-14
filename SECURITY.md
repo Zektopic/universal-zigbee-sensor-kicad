@@ -18,5 +18,6 @@ You can expect an initial acknowledgement within 7 days. Confirmed issues will b
 
 ## Scope Notes
 
-- Never commit secrets (`.env`, API keys, certificates). If a secret was committed, rotate it immediately — removing it from history alone is not sufficient.
-- Dependencies are monitored via Dependabot; see `.github/dependabot.yml`.
+- This repository contains KiCad hardware design files (schematics, PCB layout, footprints, symbols, and 3D models) rather than firmware or software packages.
+- Please report electrical safety hazards, critical pinout/footprint errors that could cause short circuits or hardware damage, or supply-chain/integrity concerns with bundled libraries.
+- Never commit secrets (`.env`, API keys, certificates) or local machine paths. If a secret was committed, rotate it immediately — removing it from history alone is not sufficient.
