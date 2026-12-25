@@ -1,20 +1,27 @@
 # Universal Zigbee Sensor Board (ESP32-H2-Supermini)
 
-![KiCad 9.0](https://img.shields.io/badge/KiCad-9.0-314CB0?logo=kicad&logoColor=white)
-![PCB Layers](https://img.shields.io/badge/PCB-2--Layer%20(33.5%20x%2051.0%20mm)-2E7D32)
+![KiCad 10.0](https://img.shields.io/badge/KiCad-10.0-314CB0?logo=kicad&logoColor=white)
+![PCB Layers](https://img.shields.io/badge/PCB-2--Layer%20(65.0%20x%2025.4%20mm)-2E7D32)
 ![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)
 
 ![Board Render](./zigbee-universal-sensor-kicad.jpg)
 
 ## Overview
 
-This repository contains the **KiCad 9.0** hardware design files for a universal Zigbee sensor carrier board built around the **ESP32-H2-Supermini** module. It exposes the module's GPIOs across standard 2.54 mm headers and provides flexible power input options (5 V regulated input, higher-voltage DC input via an onboard LM7805 regulator, or battery pads) in a compact 2-layer PCB.
+This repository contains the **KiCad 10** hardware design files for a universal Zigbee sensor carrier board built around the **ESP32-H2-Supermini** module. Every GPIO comes out on a 2.54 mm port with its own 3.3 V and GND pin, so a three-wire sensor plugs straight in. The board runs from USB-C, from any 5 to 20 V DC plug, or from a single lithium cell.
+
+> **Rev 2.0 has not been built or tested yet.** It passes KiCad's electrical and design rule checks. See [What changed in rev 2.0](#what-changed-in-rev-20) before you reuse wiring or a case made for rev 1.
+
+| Top | Bottom |
+| --- | --- |
+| ![Top](./images/board-top.jpg) | ![Bottom](./images/board-bottom.jpg) |
 
 ## Table of Contents
 
 - [Features](#features)
 - [Board Specifications](#board-specifications)
-- [Power Architecture & Jumper Configuration](#power-architecture--jumper-configuration)
+- [What changed in rev 2.0](#what-changed-in-rev-20)
+- [Power Architecture](#power-architecture)
 - [Header Pinout Reference](#header-pinout-reference)
 - [Bill of Materials (BOM)](#bill-of-materials-bom)
 - [Repository Structure](#repository-structure)
@@ -26,89 +33,130 @@ This repository contains the **KiCad 9.0** hardware design files for a universal
 
 ## Features
 
-- **ESP32-H2-Supermini Core (`U1`):** Uses the Espressif ESP32-H2-Supermini module for Zigbee / IEEE 802.15.4 connectivity.
-- **Universal Sensor Breakout:** Breaks out 20 GPIO pins plus `+5V` and `GND` across standard 2.54 mm vertical pin socket headers (`J1`–`J4`, `J6`, `J7`).
-- **Flexible Power Input:** Horizontal barrel jack (`J8`) with a 3-pad solder jumper (`JP1`) to select either direct 5 V operation or regulated step-down via an `LM7805` (`U2`), plus dedicated `B+` / `B-` battery test pads (`TP1`, `TP2`).
-- **Compact Form Factor:** 33.50 mm × 51.00 mm 2-layer board with four 2.0 mm corner mounting holes (`H1`–`H4`).
-- **Self-Contained KiCad 9.0 Project:** Includes project-local symbol/footprint tables (`sym-lib-table`, `fp-lib-table`), custom ESP32-H2-Supermini libraries (`libs/`), and STEP 3D models (`3d-models/`).
+- **ESP32-H2-Supermini Core (`U1`):** Zigbee / IEEE 802.15.4 and Bluetooth LE. The USB-C socket sits at the board edge and the antenna sits over a cut-out.
+- **Sensor Ports:** 17 GPIOs on `J1`–`J4` and `J7`, each with a 3.3 V and a GND pin beside it. `J6` carries the serial console, `+5V` and `GND`.
+- **5 to 20 V Input:** Barrel jack (`J8`) into an `AP63205` switching regulator (`U2`), with a resettable fuse, reverse-plug protection and a surge diode. There is no jumper to set.
+- **Battery Pads:** `B+` / `B-` (`TP1`, `TP2`) on the back, under the module.
+- **Compact Form Factor:** 65.0 mm × 25.4 mm, 2 layers, rounded corners, four M2 holes in the corners.
+- **Self-Contained KiCad Project:** Project-local symbols and footprints (`libs/`) and STEP models (`3d-models/`).
 
 ## Board Specifications
 
 | Parameter | Specification |
 | --- | --- |
-| EDA Tool | KiCad 9.0 (`eeschema` / `pcbnew`) |
-| Board Dimensions | 33.50 mm × 51.00 mm |
-| Copper Layers | 2 layers (`F.Cu`, `B.Cu`) |
+| EDA Tool | KiCad 10 (files do not open in KiCad 9) |
+| Board Dimensions | 65.0 mm × 25.4 mm, 3 mm corner radius |
+| Copper Layers | 2 layers (`F.Cu`, `B.Cu`), ground on both |
 | Board Thickness | 1.6 mm |
-| Mounting Holes | 4× 2.0 mm (`H1`–`H4`) |
+| Mounting Holes | 4× 2.2 mm for M2 screws, 59.8 mm × 20.2 mm apart, 2.6 mm from the edges |
+| Smallest Track / Gap / Drill | 0.2 mm / 0.2 mm / 0.3 mm |
 | Primary Module | ESP32-H2-Supermini (`U1`) |
-| Voltage Regulator | LM7805 in TO-220-3 vertical package (`U2`) |
-| Power Indicator | 4.0 mm THT LED (`D1`) with 0805 current-limiting resistor (`R1`) on `+5V` |
+| Voltage Regulator | AP63205WU-7 switching regulator (`U2`) |
+| DC Input | 5 V to 20 V, center positive |
+| Power Indicator | 0805 LED (`D1`) on `+5V` |
 
-## Power Architecture & Jumper Configuration
+## What changed in rev 2.0
 
-External DC power enters through the horizontal barrel jack `J8` (`VCC` / `GND`) and is routed to the center pad (Pad 2) of the 3-pad solder jumper **`JP1`** (`SolderJumper_3_Bridged12`):
+| Rev 1 | Rev 2.0 |
+| --- | --- |
+| 3.3 V reached no header, and there was one `GND` pin | Every GPIO on `J1`–`J4` and `J7` has its own 3.3 V and `GND` pin |
+| The USB-C socket faced parts on the board | The USB-C socket sits at the board edge |
+| Header `J4` sat about 2 mm in front of the antenna, over copper | The board is cut away under the antenna, with no copper around it |
+| `JP1` sent the jack straight to `+5V` by default, so a 12 V plug would destroy the module | No jumper. Any 5 to 20 V plug gives 5 V |
+| LM7805 linear regulator, which turns the extra voltage into heat | Switching regulator, which runs much cooler |
+| No protection on the jack | Fuse, reverse-plug protection and surge diode |
+| The regulator and a USB port could feed each other | `D2` stops USB power flowing back into the regulator |
+| `C1`–`C5` and `R1` had no values | Every part has a value |
+| 7 layout errors in the design rule check | 0 errors and 0 warnings |
 
-| `JP1` Configuration | Routing | Intended Input |
-| --- | --- | --- |
-| **Pads 1–2 bridged (default)** | `VCC` → `+5V` (bypasses `U2`) | Regulated **5 V DC** input on `J8` |
-| **Pads 2–3 bridged** | `VCC` → `+12V` → `U2` (`LM7805`) → `+5V` | Unregulated **7 V–12 V DC** input on `J8` |
+**Check these before you reuse something made for rev 1:**
 
-- **Battery Pads (`TP1`, `TP2`):** 4.0 mm test pads connected directly to the ESP32-H2-Supermini `B+` (pin 23) and `B-` (pin 24) pads, with decoupling capacitor `C3` across `B+` / `B-`.
+- The outline changed from 33.5 × 51.0 mm to 65.0 × 25.4 mm, and all four mounting holes moved. A rev 1 case will not fit.
+- The signal order on `J1`, `J2`, `J3`, `J4`, `J6` and `J7` is the same, but the headers moved and have two more rows (`3V3`, `GND`), except `J6`.
+- `J4` lost its unused fourth position.
+- `+5V` pins read about 4.7 V when the board runs from the jack, because of `D2`. With a 5 V plug, expect about 4.5 V. These are calculated, not measured.
+- `JP1` and `C5` are gone.
+
+## Power Architecture
+
+![Schematic](./images/schematic.png)
+
+`J8` → `F1` (1.1 A resettable fuse) → `Q1` (blocks a reversed plug) → `D3` (surge diode) → `U2` (`AP63205`, 5 V) → `D2` → `+5V` → module, which makes the 3.3 V.
+
+- **DC Input:** 5 V to 20 V, center positive. Plan on 0.8 A at most in total from `+5V`.
+- **3.3 V Pins:** Fed by the small regulator on the module. Plan on 200 mA at most for all sensors together, and check your module's regulator if you need more.
+- **USB and Jack Together:** `D2` keeps USB power out of the regulator. If the jack is powered while the USB cable goes to a computer that is off, the board can still push current into that computer's port, if your module joins its `5V` pin straight to USB, as most SuperMini boards do.
+- **Battery Pads (`TP1`, `TP2`):** Wired to the module's `B+` and `B-` pads, with `C3` across them. Use one lithium cell with its own protection circuit. The module charges it.
 
 ## Header Pinout Reference
 
-All breakout headers use 2.54 mm pitch vertical pin sockets. *(Note: `J5` is not used in the schematic/PCB.)*
+On `J1`–`J4` and `J7`, the row marked **S** is the GPIO, **V** is 3.3 V and **G** is `GND`. The square pad is pin 1.
 
-| Connector | Type | Pin 1 | Pin 2 | Pin 3 | Pin 4 |
-| --- | --- | --- | --- | --- | --- |
-| `J1` | 1×4 Socket | `GPIO14` | `GPIO13` | `GPIO12` | `GPIO11` |
-| `J2` | 1×4 Socket | `GPIO0` | `GPIO1` | `GPIO2` | `GPIO3` |
-| `J3` | 1×4 Socket | `GPIO4` | `GPIO5` | `GPIO8` | `GPIO27` |
-| `J4` | 1×4 Socket | `GPIO22` | `GPIO25` | `GPIO26` | *Unconnected* |
-| `J6` | 1×4 Socket | `GND` | `GPIO23` | `GPIO24` | `+5V` |
-| `J7` | 1×2 Socket | `GPIO10` | `GPIO9` | — | — |
-| `J8` | Barrel Jack | `VCC` (center) | `GND` | `GND` (switch) | — |
-| `TP1` / `TP2` | Test Pads (4.0 mm) | `TP1`: `B+` | `TP2`: `B-` | — | — |
+| Connector | Type | Pin 1 | Pin 2 | Pin 3 | Pin 4 | Power rows |
+| --- | --- | --- | --- | --- | --- | --- |
+| `J1` | 3×4 Port | `GPIO14` | `GPIO13` | `GPIO12` | `GPIO11` | 5–8 `3V3`, 9–12 `GND` |
+| `J2` | 3×4 Port | `GPIO0` | `GPIO1` | `GPIO2` | `GPIO3` | 5–8 `3V3`, 9–12 `GND` |
+| `J3` | 3×4 Port | `GPIO4` | `GPIO5` | `GPIO8` | `GPIO27` | 5–8 `3V3`, 9–12 `GND` |
+| `J4` | 3×3 Port | `GPIO22` | `GPIO25` | `GPIO26` | — | 4–6 `3V3`, 7–9 `GND` |
+| `J7` | 3×2 Port | `GPIO10` | `GPIO9` | — | — | 3–4 `3V3`, 5–6 `GND` |
+| `J6` | 1×4 Socket | `GND` | `GPIO23` (RX) | `GPIO24` (TX) | `+5V` | — |
+| `J8` | Barrel Jack | 5–20 V (center) | `GND` | `GND` (switch) | — | — |
+| `TP1` / `TP2` | Battery Pads | `B+` / `B-` | — | — | — | — |
+
+**Pins that need care:**
+
+- `GPIO8` and `GPIO9` (marked `*`) choose how the chip starts. A sensor must not pull them low at power-up. `GPIO8` also drives the module's RGB LED.
+- `GPIO13` also drives the module's blue LED.
+- `GPIO25` is read at startup to choose the debug interface.
+- `GPIO26` and `GPIO27` are the USB data lines. Using them for a sensor stops USB flashing.
+- `GPIO1`–`GPIO5` can read analog voltages.
 
 ## Bill of Materials (BOM)
 
-Extracted directly from `wireless_module.kicad_sch` and `zigbee-universal-sensor-kicad.kicad_pcb`:
-
-| Reference | Qty | Schematic Value | Footprint / Package | Net / Role |
+| Reference | Qty | Value | Footprint / Package | Role |
 | --- | --- | --- | --- | --- |
-| `U1` | 1 | `ESP32-H2-SUPERMINI` | `libs:ESP32H2-Supermini` | Zigbee / BLE MCU module |
-| `U2` | 1 | `LM7805_TO220` | `Package_TO_SOT_THT:TO-220-3_Vertical` | 5 V linear regulator (`+12V` → `+5V`) |
-| `J1`–`J4`, `J6` | 5 | `Conn_01x04_Socket` | `PinSocket_1x04_P2.54mm_Vertical` | 4-pin GPIO / power breakout headers |
-| `J7` | 1 | `Conn_01x02_Socket` | `PinSocket_1x02_P2.54mm_Vertical` | 2-pin GPIO breakout (`GPIO10`, `GPIO9`) |
-| `J8` | 1 | `Barrel_Jack_Switch` | `Connector_BarrelJack:BarrelJack_Horizontal` | External DC power input |
-| `JP1` | 1 | `SolderJumper_3_Bridged12` | `SolderJumper-3_P1.3mm_Bridged12_Pad1.0x1.5mm` | Power source selector (`+5V` vs `LM7805`) |
-| `C1`, `C2` | 2 | `C` *(placeholder)* | `C_0805_2012Metric` (HandSolder) | `+5V` to `GND` decoupling |
-| `C3` | 1 | `C` *(placeholder)* | `C_0805_2012Metric` (HandSolder) | `B+` to `B-` decoupling |
-| `C4` | 1 | `C` *(placeholder)* | `C_0805_2012Metric` (HandSolder) | `VCC` to `GND` decoupling |
-| `C5` | 1 | `C_Polarized` *(placeholder)* | `CP_Radial_D10.0mm_P3.80mm` | `VCC` to `GND` bulk electrolytic capacitor |
-| `D1` | 1 | `LED` | `LED_THT:LED_D4.0mm` | `+5V` power indicator LED |
-| `R1` | 1 | `R` *(placeholder)* | `R_0805_2012Metric` (HandSolder) | Current-limiting resistor for `D1` on `+5V` |
-| `TP1`, `TP2` | 2 | `TestPoint` | `TestPoint_Pad_D4.0mm` | Battery solder pads (`B+`, `B-`) |
-| `H1`–`H4` | 4 | `MountingHole` | `MountingHole_2mm` *(not in BOM)* | Mechanical mounting holes |
+| `U1` | 1 | ESP32-H2-Supermini | `libs:ESP32H2-Supermini` | Zigbee / BLE module |
+| `U2` | 1 | AP63205WU-7 | TSOT-23-6 | 5 V switching regulator |
+| `L1` | 1 | 4.7 µH, 2 A or more (Sunlord SWPA4030S4R7MT) | 4 × 4 × 3 mm | Regulator inductor |
+| `F1` | 1 | 1.1 A, 33 V (Littelfuse 1812L110/33MR) | 1812 | Resettable fuse |
+| `Q1` | 1 | AO3401A | SOT-23 | Reverse-plug protection |
+| `D2` | 1 | B5819W | SOD-123 | Keeps USB power out of the regulator |
+| `D3` | 1 | SMAJ20A | SMA | Surge protection |
+| `D4` | 1 | 10 V Zener (MM3Z10V) | SOD-323 | Protects the gate of `Q1` |
+| `D1` | 1 | Green LED | 0805 | `+5V` indicator |
+| `R1` | 1 | 1 kΩ | 0603 | LED resistor |
+| `R2` | 1 | 100 kΩ | 0603 | Turns on `Q1` |
+| `C1`, `C2` | 2 | 22 µF, 25 V, X5R or X7R | 0805 | Regulator output |
+| `C3`, `C7`, `C8` | 3 | 10 µF, 16 V, X5R or X7R | 0805 | Battery (on the back), 3.3 V and 5 V decoupling |
+| `C4` | 1 | 10 µF, 35 V, X5R or X7R | 1206 | Regulator input |
+| `C6` | 1 | 100 nF, 50 V | 0603 | Regulator bootstrap |
+| `J1`–`J3` | 3 | three 1×4 sockets or pin strips each | `libs:Sensor_Port_3x04` | Sensor ports |
+| `J4` | 1 | three 1×3 | `libs:Sensor_Port_3x03` | Sensor port |
+| `J7` | 1 | three 1×2 | `libs:Sensor_Port_3x02` | Sensor port |
+| `J6` | 1 | 1×4 socket | 2.54 mm | Serial console and 5 V |
+| `J8` | 1 | DC barrel jack | `BarrelJack_Horizontal` | DC input |
+| `TP1`, `TP2` | 2 | 4 mm pads | — | Battery solder pads |
+| `H1`–`H4` | 4 | 2.2 mm holes | — | M2 screws |
 
-> **Note on Passive Values:** `C1`–`C5` and `R1` use generic KiCad placeholder values (`C`, `C_Polarized`, `R`) in the schematic. Select specific capacitance, voltage ratings, and resistance values (for example, LM7805 datasheet-recommended input/output capacitors rated above your maximum input voltage, and an appropriate resistor for `D1` at 5 V) before ordering components or assembling the board.
+All parts sit on the top except `C3`, which is soldered on the back with the battery wires.
 
 ## Repository Structure
 
 ```text
 universal-zigbee-sensor-kicad/
-├── zigbee-universal-sensor-kicad.kicad_pro          # KiCad 9.0 project file
+├── zigbee-universal-sensor-kicad.kicad_pro          # KiCad 10 project file
 ├── zigbee-universal-sensor-kicad.kicad_sch          # Top-level schematic (references wireless_module)
 ├── wireless_module.kicad_sch                        # Main circuit schematic sheet
-├── zigbee-universal-sensor-kicad.kicad_pcb          # 2-layer PCB layout (33.50 x 51.00 mm)
+├── zigbee-universal-sensor-kicad.kicad_pcb          # 2-layer PCB layout (65.0 x 25.4 mm)
 ├── zigbee-universal-sensor-kicad.round-tracks-config # Round-tracks plugin configuration
 ├── zigbee-universal-sensor-kicad.jpg                # 3D render preview of the board
+├── images/                                          # Board pictures and schematic
 ├── fp-lib-table                                     # Project-local footprint library table
 ├── sym-lib-table                                    # Project-local symbol library table
 ├── libs/
 │   ├── ESP32H2-Supermini.kicad_mod                  # Custom ESP32-H2-Supermini footprint
-│   ├── ESP32H2-Supermini.kicad_sym                  # Custom ESP32-H2-Supermini symbol
+│   ├── ESP32H2-Supermini.kicad_sym                  # Module and sensor port symbols
+│   ├── Sensor_Port_*.kicad_mod, Socket_*, BarrelJack_* # Port, socket and jack footprints
 │   └── esp32h2.kicad_sym                            # ESP32-H2 symbol library
 ├── 3d-models/
 │   ├── ESP32 H2 Supermini.step                      # STEP model referenced by U1
@@ -119,10 +167,9 @@ universal-zigbee-sensor-kicad/
 
 ## Hardware & Assembly Safety Notes
 
-- **Check `JP1` Before Powering On:** By default, `JP1` bridges Pads 1–2 (`VCC` directly to `+5V`). **Never apply more than 5 V to `J8` while Pads 1–2 are bridged**, or you will permanently damage the ESP32-H2-Supermini and any attached 5 V peripherals. To use a 7 V–12 V supply through `U2` (`LM7805`), cut the trace between Pads 1–2 first and bridge Pads 2–3. Never bridge both sides at once.
-- **Avoid Simultaneous Power Back-Feeding:** Do not power the board simultaneously via `J8` (external supply), the ESP32-H2-Supermini USB port, and the `B+`/`B-` battery pads without verifying your power isolation scheme.
-- **Verify `C5` Polarity & Voltage Rating:** `C5` is a polarized electrolytic capacitor across `VCC` and `GND`. Verify polarity orientation and ensure its voltage rating exceeds your maximum input voltage (e.g., ≥16 V or ≥25 V for a 12 V supply).
-- **LM7805 Thermal Dissipation:** `U2` is a linear regulator; at higher input voltages (e.g., 12 V) and higher sensor/RF current loads, monitor heat dissipation and add a TO-220 heatsink if needed.
+- **Rev 2.0 Is Untested:** Power the first board from a current-limited supply with the module left off, and check `+5V` before you solder the module on.
+- **Input Range:** Never connect more than 20 V to `J8`. The surge diode starts to conduct above that.
+- **Battery:** Use only a lithium cell with its own protection circuit, and check `B+` and `B-` before soldering. Nothing on this board protects against a reversed cell.
 - **3.3 V Logic Levels:** ESP32-H2 GPIOs operate at **3.3 V logic** and are not 5 V tolerant. Use level shifting if connecting 5 V sensors to `J1`–`J4`, `J6`, or `J7`.
 - **Pre-Fabrication Verification:** Run KiCad **ERC** (Electrical Rules Check) and **DRC** (Design Rules Check) and inspect generated Gerbers in a Gerber viewer before sending files to a PCB fab.
 
@@ -130,7 +177,7 @@ universal-zigbee-sensor-kicad/
 
 ### Prerequisites
 
-- **KiCad 9.0** or later (Windows, macOS, or Linux).
+- **KiCad 10** or later (Windows, macOS, or Linux).
 - ESP32-H2-Supermini pinout / datasheet and datasheets for your target sensors.
 - **ESP-IDF** (or another ESP32-H2 compatible toolchain) for developing and flashing Zigbee firmware.
 
@@ -142,17 +189,17 @@ universal-zigbee-sensor-kicad/
    cd universal-zigbee-sensor-kicad
    ```
 2. **Open the Project in KiCad:**
-   - Launch KiCad 9.0.
+   - Launch KiCad 10.
    - Select **File → Open Project...** and open `zigbee-universal-sensor-kicad.kicad_pro`.
 3. **Inspect & Customize:**
-   - **Schematic Editor:** Open `zigbee-universal-sensor-kicad.kicad_sch` (and descend into the `wireless_module` hierarchical sheet) to review connections and assign final values for `C1`–`C5` and `R1`.
+   - **Schematic Editor:** Open `zigbee-universal-sensor-kicad.kicad_sch` (and descend into the `wireless_module` hierarchical sheet) to review the circuit.
    - **PCB Editor:** Open `zigbee-universal-sensor-kicad.kicad_pcb` to inspect placement, routing, and the 3D view (`Alt+3`). Project-local libraries are configured via `fp-lib-table` and `sym-lib-table` using `${KIPRJMOD}`.
 4. **Run Checks & Generate Fabrication Files:**
    - Run **ERC** in the Schematic Editor and **DRC** in the PCB Editor.
    - Generate Gerbers and drill files via **File → Fabrication Outputs → Gerbers (.gbr)...** and **Generate Drill Files...**.
 5. **Fabricate, Assemble & Program:**
    - Order the 2-layer, 1.6 mm PCB from your preferred manufacturer.
-   - Solder components carefully, confirm `JP1` matches your power supply, and verify rails with a multimeter before inserting/powering the ESP32-H2-Supermini.
+   - Solder components carefully, and check `+5V` with a multimeter before fitting the ESP32-H2-Supermini.
    - Flash your Zigbee firmware using ESP-IDF and test connected sensors.
 
 ## Security
